@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeverTwice — agents that never solve it twice</title>
+<style>body{font-family:system-ui;margin:0;background:#0b1020;color:#e8ecf8}main{max-width:980px;margin:auto;padding:24px}
+h1{font-size:34px;margin:8px 0}.sub{color:#9fb0d8}.card{background:#141b33;border:1px solid #26325c;border-radius:14px;padding:16px;margin:14px 0}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #33437a;background:#0e1530;color:#fff;box-sizing:border-box}
+button{background:#5b8cff;color:#fff;border:0;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer;margin-top:10px}
+.badge{display:inline-block;background:#1e2a52;border-radius:99px;padding:2px 10px;font-size:12px;margin-right:6px}
+.green{color:#5eeaa0}.amber{color:#ffd166}small{color:#9fb0d8}li{margin:8px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.grid{grid-template-columns:1fr}}</style></head>
+<body><main>
+<span class="badge">ContextCon · Theme 02 Never Solve It Twice</span><span class="badge" id="backend"></span>
+<h1>NeverTwice</h1><p class="sub">Four agents, one governed Meko datapack. What one agent learns, every agent reuses — with citations, decision traces, and measured token savings.</p>
+<div class="card"><label>New incident (try a paraphrase of a solved one, or a brand-new symptom)</label>
+<input id="text" value="Payment callbacks failing signature check after we changed the secret">
+<label>Agent</label><select id="agent"><option>agent-citra</option><option>agent-dodi</option><option>agent-ana</option></select>
+<button onclick="solve()">Solve with shared memory</button><div id="out"></div></div>
+<div class="grid"><div class="card"><h3>Shared memory</h3><ul id="mems"></ul></div>
+<div class="card"><h3>Decision traces — why did the agent do that?</h3><ul id="traces"></ul></div></div>
+</main><script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){const s=await(await fetch('/api/state')).json();
+document.getElementById('backend').textContent='datapack: '+s.stats.backend+' · '+s.stats.sharedMemories+' shared memories · '+s.stats.traces+' traces';
+document.getElementById('mems').innerHTML=s.memories.map(m=>`<li><b>${m.scope}</b> ${m.verified?'<span class=green>verified</span>':''} ${m.quarantined?'<span class=amber>quarantined</span>':''}<br>${esc(m.symptom)}<br><small>fix: ${esc(m.fix)}<br>learned by ${esc(m.agent)} · reused ${m.uses}x</small></li>`).join('');
+document.getElementById('traces').innerHTML=s.traces.map(t=>`<li>${t.reused?'<span class=green>REUSED</span>':t.learned?'<span class=amber>LEARNED</span>':'ESCALATED'} ${esc(t.incident)}<br><small>${esc(t.answer)}<br>tokens slice ${t.tokens.slice} vs stuff-all ${t.tokens.baselineStuffAll} (${t.tokens.savedPct}% saved) · served by ${t.servedBy}</small></li>`).join('')||'<li><small>No traces yet — solve an incident.</small></li>';}
+async function solve(){const r=await(await fetch('/api/solve',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:document.getElementById('text').value,agent:document.getElementById('agent').value})})).json();
+document.getElementById('out').innerHTML=`<p>${r.reused?'<b class=green>Reused shared memory — not solved twice.</b>':r.learned?'<b class=amber>New fix learned & promoted to shared.</b>':'<b>Escalated.</b>'}<br>${esc(r.resolution)}<br><small>citations: ${JSON.stringify(r.citations)} · tokens ${r.tokens.slice} vs ${r.tokens.baselineStuffAll} (${r.tokens.savedPct}% saved)${r.gaps.length?' · gaps: '+r.gaps.join('; '):''}</small></p>`;load();}
+load();
+</script></body></html>

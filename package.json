@@ -1,0 +1,18 @@
+{
+  "description": "NeverTwice \u2014 multi-agent incident desk on one shared Meko datapack. No agent solves the same problem twice.",
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "nevertwice",
+  "private": true,
+  "scripts": {
+    "benchmark": "node scripts/benchmark.mjs",
+    "demo": "node scripts/demo.mjs",
+    "start": "node src/server.mjs",
+    "test": "node --test test/nevertwice.test.mjs",
+    "meko:verify": "node scripts/meko-verify.mjs",
+    "benchmark:blind": "node scripts/benchmark-blind.mjs"
+  },
+  "type": "module",
+  "version": "0.2.0"
+}
