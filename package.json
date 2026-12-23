@@ -9,10 +9,12 @@
     "benchmark": "node scripts/benchmark.mjs",
     "demo": "node scripts/demo.mjs",
     "start": "node src/server.mjs",
-    "test": "node --test test/nevertwice.test.mjs",
+    "test": "node --test test/*.test.mjs",
     "meko:verify": "node scripts/meko-verify.mjs",
-    "benchmark:blind": "node scripts/benchmark-blind.mjs"
+    "benchmark:blind": "node scripts/benchmark-blind.mjs",
+    "benchmark:external": "node scripts/benchmark-external.mjs",
+    "benchmark:heldout": "node scripts/benchmark-heldout.mjs"
   },
   "type": "module",
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

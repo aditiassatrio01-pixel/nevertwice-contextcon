@@ -19,5 +19,9 @@ duration 18
 file 'scenes/scene-09.png'
 duration 20
 file 'scenes/scene-10.png'
+duration 20
+file 'scenes/scene-11.png'
+duration 20
+file 'scenes/scene-12.png'
 duration 10
-file 'scenes/scene-10.png'
+file 'scenes/scene-12.png'

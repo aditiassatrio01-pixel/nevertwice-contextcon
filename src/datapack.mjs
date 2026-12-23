@@ -9,13 +9,9 @@
 //    falls back to local scoring, recording which path served the answer.
 
 import { createHash } from "node:crypto";
-import { canonicalize } from "./semantic.mjs";
+import { contentTokens, buildIndex, embed, cosine, semanticSimilarity } from "./semantic.mjs";
 
-const STOP = new Set("the a an and or of to in is are was were for on with when after before it its this that from at by be as not no".split(" "));
-
-export function tokenize(text) {
-  return canonicalize(text).filter((w) => w.length > 2 && !STOP.has(w));
-}
+export function tokenize(text) { return contentTokens(text); }
 export function estimateTokens(text) {
   return Math.max(1, Math.ceil(String(text).length / 4));
 }
@@ -104,42 +100,30 @@ export class LocalDatapack {
     return t;
   }
 
-  similarity(a, b) {
-    const A = new Set(tokenize(a)), B = new Set(tokenize(b));
-    if (!A.size || !B.size) return 0;
-    let inter = 0;
-    for (const w of A) if (B.has(w)) inter++;
-    return inter / Math.sqrt(A.size * B.size);
-  }
+  similarity(a, b) { return semanticSimilarity(a, b); }
 
   // Relevance-scored retrieval over shared memory + knowledge.
-  // Score = TF-IDF cosine, boosted for verified/shared, decayed by age,
+  // Score = embedding TF-IDF cosine (word+bigram+char-ngram), boosted
   // quarantined memories excluded. Returns the slice plus a gap report:
   // what context is missing when nothing clears the bar.
-  search(query, { limit = 3, threshold = 0.18 } = {}) {
+  search(query, { limit = 3, threshold = 0.08 } = {}) {
     const docs = [
       ...this.memories.filter((m) => m.scope === "shared" && !m.quarantined)
         .map((m) => ({ kind: "memory", ref: m, text: `${m.symptom} ${m.fix} ${m.tags.join(" ")}` })),
       ...this.knowledge.map((k) => ({ kind: "knowledge", ref: k, text: `${k.title} ${k.body} ${k.tags.join(" ")}` })),
     ];
-    const q = tokenize(query);
-    const df = new Map();
-    const docTokens = docs.map((d) => tokenize(d.text));
-    for (const toks of docTokens) for (const w of new Set(toks)) df.set(w, (df.get(w) || 0) + 1);
-    const idf = (w) => Math.log(1 + docs.length / (1 + (df.get(w) || 0)));
-
-    const scored = docs.map((d, i) => {
-      const toks = docTokens[i];
-      const tf = new Map();
-      for (const w of toks) tf.set(w, (tf.get(w) || 0) + 1);
-      let dot = 0, norm = 0;
-      for (const w of new Set(q)) dot += (tf.get(w) || 0) * idf(w) * idf(w);
-      for (const [w, c] of tf) norm += (c * idf(w)) ** 2;
-      let score = norm ? dot / Math.sqrt(norm) / Math.max(1, q.length ** 0.5) : 0;
+    // Hybrid embedding score: TF-IDF cosine over canonical word unigrams
+    // + bigrams + char 3-5-grams (see semantic.mjs). IDF is built from
+    // the datapack corpus, so common incident words weigh less than
+    // discriminative ones and unseen vocabulary dilutes the query.
+    const index = buildIndex(docs.map((d) => d.text));
+    const qVec = embed(query, index);
+    const scored = docs.map((d) => {
+      let score = cosine(qVec, embed(d.text, index));
       if (d.kind === "memory") {
-        if (d.ref.verified) score *= 1.35;
+        if (d.ref.verified) score *= 1.25;
         const ageDays = (Date.now() - Date.parse(d.ref.createdAt)) / 864e5;
-        score *= Math.exp(-ageDays / 180); // staleness decay, ~6mo half-life-ish
+        score *= Math.exp(-ageDays / 180); // staleness decay
         score *= 1 + Math.min(0.2, d.ref.successes * 0.02); // learning from reuse
       }
       return { kind: d.kind, ref: d.ref, score: Number(Math.min(1, score).toFixed(4)) };
@@ -158,7 +142,11 @@ export class LocalDatapack {
     const sliceTokens = hits.reduce((n, h) =>
       n + estimateTokens(h.kind === "memory" ? `${h.ref.symptom} ${h.ref.fix}` : `${h.ref.title} ${h.ref.body}`), 0);
     const baselineTokens = docs.reduce((n, d) => n + estimateTokens(d.text), 0);
-    return { hits, topScore: top, gaps, sliceTokens, baselineTokens, servedBy: this.backend };
+    // rankedMemories: every scored shared memory, for the reuse gate.
+    // The token slice (hits) stays small; the gate must not miss the
+    // correct memory just because runbooks outranked it in the slice.
+    const rankedMemories = scored.filter((s) => s.kind === "memory");
+    return { hits, rankedMemories, topScore: top, gaps, sliceTokens, baselineTokens, servedBy: this.backend };
   }
 
   stats() {

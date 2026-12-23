@@ -1,3 +1,9 @@
 node_modules/
 .env
+.env.*
+!.env.example
 *.log
+*.zip
+video/*.mp4
+video/motion/
+deck/

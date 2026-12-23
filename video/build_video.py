@@ -25,16 +25,27 @@ slide("slide-governance.png","GOVERNANCE — REVIEWER GATE","Dangerous fixes nev
  ("Promotion gate: evidence check + conflict check + PII / secret redaction",TX,26),
  ("Private memory → reviewer approval → shared memory. Nothing silently shared.",MUT,24),
  ("Covered by tests: conflicting-fix quarantine, dangerous-fix rejection, redaction.",MUT,22)])
-slide("slide-benchmark.png","MEASURED — REPRODUCE IT: npm run benchmark","46 / 46 paraphrases reused",[
- ("Held-out paraphrases, solved by a different agent than the one who learned it",TX,26),
- ("0 / 15 false reuse on near-miss negatives",GRN,30),
- ("151 tokens avg slice  vs  1,084 stuff-all baseline  =  86% fewer tokens",AMB,30),
- ("Same answer quality. The context bill shrinks instead of growing.",TX,26),
- ("Local test suite: 11 / 11 pass  (npm test)",MUT,24)])
+slide("slide-benchmark.png","MEASURED — REPRODUCE IT: npm run benchmark","61 / 61 paraphrases reused",[
+ ("11 incident topics, held-out paraphrases, solved by a different agent",TX,26),
+ ("0 / 20 false reuse on near-miss negatives",GRN,30),
+ ("210 tokens avg slice  vs  1,332 stuff-all baseline  =  84% fewer tokens",AMB,28),
+ ("Everyday-language held-out: 21/22 reused, 0/12 false · blind probe 8/8",TX,25),
+ ("Local test suite: 27 / 27 pass  (npm test)",MUT,24)])
+slide("slide-external.png","MEASURED EXTERNAL — 26 REAL PUBLIC POSTMORTEMS","Recall 84.6% · precision 84.6%",[
+ ("78 paraphrases + 52 near-miss negatives, fresh datapack per query",TX,26),
+ ("Governed: recall 66/78 · false reuse 6/52 · wrong-fix 6/78",GRN,28),
+ ("Retrieval-only: recall 52.6% · precision 97.6% · false reuse 1/52",TX,26),
+ ("Avg slice 288 vs 2,684 stuff-all tokens = 89% fewer",AMB,28),
+ ("Honest caveat: paraphrases single-author; learn-time signals = upper bound.",MUT,23)])
+slide("slide-llm.png","LIVE LLM — FREE MODELS, GOVERNED","Real LLM, no invented fixes",[
+ ("Diagnose live (Gemma, free, cost 0): slice lacked the answer, so it escalated — confidence 0, no invented citations.",TX,26),
+ ("Explain live (Nemotron, free): grounded answer citing the shared memory, no extra steps added.",GRN,26),
+ ("Rate-limited (429)? Labelled deterministic fallback — never pretends the LLM answered.",AMB,25),
+ ("Pending honestly: grounded diagnose → review → learned live run.",MUT,24)])
 slide("slide-meko.png","ARCHITECTURE + LIVE MEKO — HONEST STATUS","One datapack, five context parts",[
  ("Conversations · private→shared memory · knowledge runbooks · versioned artifacts · decision traces",TX,25),
- ("Live Meko datapack meko_default_datapack: verified webhook memory promoted (total promoted = 1, read back via memory_get_all).",GRN,24),
- ("Re-checked 18 Dec 23:12 WIB: context_search + memory_search still return empty / match_quality low — semantic indexing lag. No duplicate was re-added.",AMB,24),
+ ("Live write verified on meko_default_datapack: memory_add → memory_promote → memory_get_all read-back (promoted total = 1).",GRN,24),
+ ("Semantic search still pending: context_search + memory_search returned empty / match_quality low. No duplicate re-added.",AMB,24),
  ("Trace field servedBy always states which backend answered. No fake “powered by” claims.",MUT,23)])
 slide("slide-close.png","NEVERTWICE","One datapack. Every agent remembers.",[
  ("Reuse with citation. Learn once, governed. Escalate honestly.",TX,30),
@@ -48,8 +59,10 @@ scenes=[
  ("shot-reused-pool.png",16,"Same problem again, third agent: REUSED from what was just learned. Collective memory compounding."),
  ("slide-governance.png",20,"Governance: a conflicting fix — disable signature verification — is quarantined, never shared. PII is redacted on promotion."),
  ("shot-escalated.png",16,"Unknown symptom: honest escalation with a gap report naming what's missing. The system never guesses."),
- ("slide-benchmark.png",18,"Benchmark: 46 of 46 paraphrases reused, zero false reuse, 151 vs 1,084 tokens — 86% fewer."),
- ("slide-meko.png",20,"Architecture on one Meko datapack — and the honest live status, including semantic-search lag. No duplicates, no fake claims."),
+ ("slide-benchmark.png",18,"Internal benchmark: 61 of 61 paraphrases reused, 0 of 20 false reuse, 210 vs 1,332 tokens — 84% fewer. Tests 27 of 27."),
+ ("slide-external.png",20,"External: 26 real postmortems. Governed recall and precision both 84.6%, false reuse 6 of 52 — caveats on screen, not hidden."),
+ ("slide-llm.png",20,"Live free LLM, governed: it escalated instead of inventing a fix, and explained with citations. Fallbacks are labelled."),
+ ("slide-meko.png",20,"Meko live write is verified and read back; semantic search is still pending. We say so plainly — no duplicates, no fake claims."),
  ("slide-close.png",10,"One datapack. Every agent remembers. NeverTwice."),
 ]
 os.makedirs(V+"scenes",exist_ok=True)

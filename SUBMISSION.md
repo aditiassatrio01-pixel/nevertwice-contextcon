@@ -8,8 +8,9 @@
 - Rubric: Use of Meko 30 / Impact 25 / Technical 20 / Innovation 15 / Presentation 10.
 
 ## Done locally (18 Dec 2026)
-- Working app, zero deps: `npm start`, `npm run demo`, `npm run benchmark`, tests 13/13.
-- Benchmark: 61/61 paraphrase reuse (11 topics), 0/20 false-reuse, blind synonym probe 8/8, 86% token saving vs stuff-all.
+- Working app, zero deps: `npm start`, `npm run demo`, `npm run benchmark`, tests 26/26.
+- Benchmark: 61/61 paraphrase reuse (11 topics), 0/20 false-reuse, blind 8/8, held-out everyday 21/22 (was 4/22), 84% token saving. External postmortems (26 incidents) governed: recall 66/78, precision 84.6%, false-reuse 6/52, wrong-fix 6/78; retrieval-only recall 41/78, precision 97.6%, false-reuse 1/52.
+- LLM agent (OpenAI-compatible, free tiers) + Slack/Discord/GitHub/Alertmanager intake with signature verification; LLM live proof pending a free key in env.
 - README with architecture + honest Meko status.
 
 ## Remaining before submit (needs parent/browser + user)
