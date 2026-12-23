@@ -9,12 +9,12 @@
 //    falls back to local scoring, recording which path served the answer.
 
 import { createHash } from "node:crypto";
+import { canonicalize } from "./semantic.mjs";
 
 const STOP = new Set("the a an and or of to in is are was were for on with when after before it its this that from at by be as not no".split(" "));
 
 export function tokenize(text) {
-  return String(text).toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/)
-    .filter((w) => w.length > 2 && !STOP.has(w));
+  return canonicalize(text).filter((w) => w.length > 2 && !STOP.has(w));
 }
 export function estimateTokens(text) {
   return Math.max(1, Math.ceil(String(text).length / 4));
@@ -146,6 +146,10 @@ export class LocalDatapack {
     }).filter((s) => s.score > 0).sort((a, b) => b.score - a.score);
 
     const hits = scored.slice(0, limit);
+    // Never let runbooks crowd out the best verified memory: reuse is
+    // decided on memories, so the top memory always enters the slice.
+    for (const m of scored.filter((s) => s.kind === "memory").slice(0, 3))
+      if (!hits.includes(m)) hits.push(m);
     const top = hits[0]?.score ?? 0;
     const gaps = [];
     if (top < threshold) gaps.push("no verified shared memory clears the relevance bar");

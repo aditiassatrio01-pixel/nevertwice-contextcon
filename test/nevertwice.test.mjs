@@ -110,3 +110,37 @@ test("Meko unreachable falls back honestly, never claims meko", async () => {
   assert.equal(r.servedBy, "local-fallback");
   assert.ok(r.mirrorErrors.length > 0);
 });
+
+test("synonym-heavy blind paraphrases reuse correct memory, negations do not", () => {
+  const dp = seedDatapack(new LocalDatapack());
+  const cases = [
+    ["Gateway notifications are being turned away since credentials changed", "webhook-dual-secret"],
+    ["Shoppers get billed a pair of times when resubmitting payment", "checkout-idempotency"],
+    ["Handset cannot reach the service endpoint, trust validation fails", "tls-wildcard-renewal"],
+    ["People keep getting bounced at sign-on since the hostname moved", "oauth-cookie-domain"],
+    ["Sending sizable attachments gets refused by the intermediary", "upload-proxy-limit"],
+    ["The overnight batch executed a pair of times post-release", "cron-distributed-lock"],
+    ["It is not a duplicate order problem, the receipt PDF is blank", null],
+    ["No login loop here, the logo is just stretched", null],
+  ];
+  for (const [text, fixKey] of cases) {
+    const r = solveIncident(dp, { text, agent: "agent-blind" });
+    const hit = dp.memories.find((m) => m.id === r.citations[0]?.memoryId);
+    assert.equal(fixKey ? (r.reused && hit?.fixKey === fixKey) : !r.reused, true, text);
+  }
+});
+
+test("added topics reuse across agents (search/push/websocket/email/rate-limit)", () => {
+  const dp = seedDatapack(new LocalDatapack());
+  for (const [text, fixKey] of [
+    ["Deleted items still show up, search index is hours behind", "search-index-lag"],
+    ["Push alerts stopped after update, tokens invalidated", "push-token-refresh"],
+    ["Gateway memory leak from websocket subscriptions never cleaned", "websocket-subscription-cleanup"],
+    ["Emails go to spam since IP change, SPF outdated", "email-spf-warmup"],
+    ["429 rate limit blocks real users during flash sale burst", "rate-limit-token-bucket"],
+  ]) {
+    const r = solveIncident(dp, { text, agent: "agent-new" });
+    const hit = dp.memories.find((m) => m.id === r.citations[0]?.memoryId);
+    assert.equal(r.reused && hit?.fixKey === fixKey, true, text);
+  }
+});

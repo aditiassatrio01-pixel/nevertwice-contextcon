@@ -8,13 +8,14 @@
 - Rubric: Use of Meko 30 / Impact 25 / Technical 20 / Innovation 15 / Presentation 10.
 
 ## Done locally (18 Dec 2026)
-- Working app, zero deps: `npm start`, `npm run demo`, `npm run benchmark`, tests 11/11.
-- Benchmark: 46/46 paraphrase reuse, 0/15 false-reuse, 86% token saving vs stuff-all.
+- Working app, zero deps: `npm start`, `npm run demo`, `npm run benchmark`, tests 13/13.
+- Benchmark: 61/61 paraphrase reuse (11 topics), 0/20 false-reuse, blind synonym probe 8/8, 86% token saving vs stuff-all.
 - README with architecture + honest Meko status.
 
 ## Remaining before submit (needs parent/browser + user)
 1. ~~Register on HackerEarth~~ DONE 18 Dec 2026. ~~Provision free Meko datapack~~ DONE (`meko_default_datapack`, FREE tier).
 2. Create Meko API key in portal (Settings > API Keys, browser parent — key shown once, never in chat), run `MEKO_API_KEY=... npm run meko:verify`, paste evidence (no key) into README/GATE.
-3. Push public GitHub repo.
-4. Record demo video <5 min per VIDEO-SCRIPT.md, upload public.
-5. Submit on HackerEarth before deadline; gate re-check after live Meko + video.
+3. ~~Push public GitHub repo~~ DONE: https://github.com/aditiassatrio01-pixel/nevertwice-contextcon (push latest local commits before submit).
+4. ~~Record demo video <5 min~~ DONE locally: video/nevertwice-demo-v2.mp4 (110.7s, VO); upload public (YouTube unlisted) and paste link in form.
+5. Re-check Meko semantic context_search read-back (indexing lag on 18 Dec) via connector; seed datapack with 11 verified memories if empty.
+6. Submit on HackerEarth before deadline after bos preview; gate re-check panel v4.

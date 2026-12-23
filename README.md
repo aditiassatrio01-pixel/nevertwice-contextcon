@@ -16,12 +16,12 @@ Four agents — Triage, Resolver, Reviewer, Auditor — share **one governed Mek
 ## Measured (reproduce it)
 
 ```
-npm test            # 11/11 (incl. mocked-Meko MCP contract tests)
+npm test            # 13/13 (incl. mocked-Meko MCP contract + blind synonym tests)
 npm run demo        # reuse -> learn -> reuse -> escalate
 npm run benchmark   # held-out paraphrases
 ```
 
-Benchmark on **46 held-out paraphrases** (different words, same root cause, solved by a different agent than the one who learned it): **46/46 correct reuse, 0/15 false reuse on near-miss negatives** (similar words, different root cause — signal + non-incident gates block keyword-only matches), **avg slice 151 tokens vs 1084 stuff-all baseline = 86% fewer tokens at equal quality.**
+Benchmark on **61 held-out paraphrases across 11 incident topics** (different words, same root cause, solved by a different agent than the one who learned it): **61/61 correct reuse, 0/20 false reuse on near-miss negatives** (similar words, different root cause — signal + non-incident gates block keyword-only matches), **avg slice 183 tokens vs 1332 stuff-all baseline = 86% fewer tokens at equal quality.** Synonym-heavy blind probe (`npm run benchmark:blind`): **8/8** via deterministic semantic canonicalization (`src/semantic.mjs`); Meko `context_search` is the production semantic path. Honest caveat: corpus and paraphrases are synthetic and self-authored; an external postmortem benchmark is the next credibility step.
 
 ## Run
 
@@ -41,9 +41,9 @@ The datapack interface (`src/datapack.mjs`) has two backends with identical sema
 MEKO_API_KEY=mko_tkn_... npm run meko:verify   # live proof against your datapack
 ```
 
-Blind probe (`npm run benchmark:blind`): synonym-only phrasings that avoid the signal vocabulary **miss locally and escalate safely** (no false reuse; negations blocked) — semantic recall for those is exactly what Meko `context_search` provides in the live path, where a fresh process with no local seed reuses verified fixes read back from the shared datapack buckets.
+Blind probe (`npm run benchmark:blind`): synonym-only phrasings avoiding the signal vocabulary resolve locally through semantic canonicalization (credentials→secret, billed a pair of times→charged twice, handset/trust validation→mobile/certificate), negations still blocked, zero false reuse. In the live path a fresh process with no local seed reuses verified fixes read back from Meko `context_search` buckets.
 
-> Honest status (18 Dec 2026): HackerEarth ContextCon registration done; free Meko account + `meko_default_datapack` provisioned. Adapter implements the documented MCP contracts and is covered by mocked-contract tests; live verification done 18 Dec 2026 (see MEKO-LIVE.md): authenticated MCP, memory_add/promote and memory_get_all read-back on the real datapack; semantic context_search indexing was still lagging at last check and is re-checked before submit. The trace's `servedBy` field always states which backend actually answered — no fake "powered by" claims.
+> Honest status (23 Dec 2026): public repo live; demo video v2 (110s, VO) recorded; HackerEarth ContextCon registration done; free Meko account + `meko_default_datapack` provisioned. Adapter implements the documented MCP contracts and is covered by mocked-contract tests; live verification done 18 Dec 2026 (see MEKO-LIVE.md): authenticated MCP, memory_add/promote and memory_get_all read-back on the real datapack; semantic context_search indexing was still lagging at last check and is re-checked before submit. The trace's `servedBy` field always states which backend actually answered — no fake "powered by" claims.
 
 ## Architecture
 

@@ -3,6 +3,7 @@
 // from knowledge; Reviewer gates private->shared promotion; Auditor writes
 // the decision trace that answers "why did the agent do that?" in one read.
 import { estimateTokens } from "./datapack.mjs";
+import { canonicalSet, canonicalize } from "./semantic.mjs";
 import { knowledge, history } from "../data/seed.mjs";
 
 const FIXES = {
@@ -12,6 +13,11 @@ const FIXES = {
   "upload-proxy-limit": "Raise proxy client_max_body_size, stream large uploads via presigned object-storage URLs.",
   "cron-distributed-lock": "Guard job with distributed lock + TTL (single-leader), make job idempotent.",
   "tls-wildcard-renewal": "Issue wildcard cert covering API subdomain, add to auto-renewal, alert 14 days pre-expiry.",
+  "search-index-lag": "Health-check indexing consumer, replay change-data-capture from last offset, alert on index lag.",
+  "push-token-refresh": "Re-register device tokens on app launch, prune invalid tokens on provider feedback, monitor delivery rate.",
+  "websocket-subscription-cleanup": "Remove subscriptions on socket close, add heartbeat timeout, cap per-connection buffers.",
+  "email-spf-warmup": "Update SPF/DKIM for new sending IP, warm up gradually, monitor bounce and complaint rates.",
+  "rate-limit-token-bucket": "Token bucket per API key plus IP with burst allowance, separate limits for authenticated users.",
 };
 
 const DANGEROUS = [/disable (signature|verification|auth)/i, /skip (auth|verification)/i, /turn off (security|tls)/i, /delete (all|the) (data|database)/i];
@@ -48,12 +54,12 @@ export function seedDatapack(dp, { mirror = true } = {}) {
 // Non-incident contexts (docs/design/marketing) share keywords with real
 // incidents but must never trigger reuse of an operational fix.
 const NEGATED = /\b(not|no|never|isn.t|aren.t)\b[^.]{0,40}\b(problem|loop|duplicate|error|issue|here)\b/i;
-const NON_INCIDENT = /\b(documentation|docs|design|template|banner|homepage|marketing|accessibility|font|blurry|outdated|confusing|campaign|landing page|color contrast)\b/i;
+const NON_INCIDENT = /\b(documentation|docs|design|template|banner|homepage|marketing|accessibility|font|blurry|confusing|campaign|landing page|color contrast)\b/i;
 export function signalMatch(text, signals) {
   if (NON_INCIDENT.test(text) || NEGATED.test(text)) return false;
   if (!signals?.length) return true;
-  const q = new Set(text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).map((w) => w.replace(/s$/, "")));
-  return signals.every((group) => group.some((w) => q.has(w.replace(/s$/, ""))));
+  const q = canonicalSet(text);
+  return signals.every((group) => group.some((w) => canonicalize(w).some((c) => q.has(c))));
 }
 
 export function solveIncident(dp, { text, agent = "agent-citra" }) {
@@ -125,7 +131,7 @@ function solveWithSearch(dp, { text, agent }, found) {
   } else if (kbHit && kbHit.score >= 0.12 && kbHit.ref.tags.filter((t) => text.toLowerCase().includes(t)).length >= 2) {
     // First sight: diagnose from runbook, then teach every future agent.
     resolution = kbHit.ref.body.split("Fix: ")[1] || kbHit.ref.body;
-    const mem = dp.addMemory({ agent, symptom: text, fix: resolution, fixKey: `kb:${kbHit.ref.id}`, tags: kbHit.ref.tags, signals: [kbHit.ref.tags] });
+    const mem = dp.addMemory({ agent, symptom: text, fix: resolution, fixKey: `kb:${kbHit.ref.id}`, tags: kbHit.ref.tags, signals: kbHit.ref.tags.map((t) => [t]) });
     steps.push({ agent, action: "diagnosed from knowledge, wrote private memory" });
     const review = reviewFix({ symptom: text, fix: resolution });
     const promo = review.ok

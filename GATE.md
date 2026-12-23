@@ -39,3 +39,9 @@ Kelemahan penahan skor (sepakat dua juri): Meko belum live (rubrik 30%, syarat w
 - Video demo 2:50 caption tanpa VO jadi; semantic context_search masih kosong (indexing lag, memory_get_all total 1).
 - Repo publik belum ada: GitHub App 403 create_repository. Perlu bos buat repo publik kosong nevertwice-contextcon, lalu push.
 - README disinkronkan + default datapack UUID setelah panel. Tetap di bawah gate 8, jangan submit.
+
+## Panel v4 (23 Dec 2026 malam, semantic layer + 11 topik)
+- Juri 1: 5,4/10 sekarang, skenario push+upload+semantic hijau+submit ~6,4/10. Top100 ~40% bila submit, 5 pemenang 3-6%.
+- Juri 2 skeptis: 4,8/10, skenario beres ~6,0, +LLM nyata+benchmark eksternal ~6,9. Probe buta juri sendiri cuma 2/8 (sinonim overfit ke benchmark sendiri). Top100 35-55%, pemenang 2-5%.
+- Gate 8,5 TIDAK realistis (<15%) tanpa: LLM agent nyata, Meko semantic terbukti end-to-end di video, benchmark eksternal, integrasi nyata. Rekomendasi: kejar top100/shared-memory dengan gate sadar ~7,0 atau investasi LLM+Meko dulu.
+- README angka sudah disinkronkan 61/61 setelah panel. Belum submit, menunggu preview bos.

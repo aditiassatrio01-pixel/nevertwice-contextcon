@@ -24,6 +24,11 @@ export const history = [
   { symptom: "Login redirect loop between sign-in page and callback after moving to new domain", fixKey: "oauth-cookie-domain", signals: [["login","oauth","sign"],["redirect","loop","callback","bouncing","loops"]], agent: "agent-bimo" },
   { symptom: "Large image uploads fail with 413 error before reaching the application server", fixKey: "upload-proxy-limit", signals: [["upload","uploads","uploading"],["413","large","big","proxy"]], agent: "agent-ana" },
   { symptom: "Scheduled cron job executed twice after rolling deploy, duplicate invoices sent", fixKey: "cron-distributed-lock", signals: [["cron","scheduled","nightly","job","scheduler"],["twice","double","duplicate","two"]], agent: "agent-citra" },
+  { symptom: "Search results stale for hours, deleted products still appear in search index", fixKey: "search-index-lag", signals: [["search"],["stale","index","lag","deleted"]], agent: "agent-bimo" },
+  { symptom: "Mobile push notifications stopped arriving after app update, device tokens invalid", fixKey: "push-token-refresh", signals: [["push","notification"],["token","mobile","arriving"]], agent: "agent-ana" },
+  { symptom: "Websocket gateway memory leak grows until OOM, disconnected clients leave subscriptions", fixKey: "websocket-subscription-cleanup", signals: [["websocket"],["memory","leak","subscription","oom"]], agent: "agent-citra" },
+  { symptom: "Transactional email landing in spam after sending IP change, SPF missing new IP", fixKey: "email-spf-warmup", signals: [["email","mail","spam"],["spam","spf","dkim","junk"]], agent: "agent-bimo" },
+  { symptom: "Rate limiter blocks legitimate flash-sale traffic with 429 behind shared NAT", fixKey: "rate-limit-token-bucket", signals: [["rate","limit","429","throttled"],["traffic","burst","nat"]], agent: "agent-ana" },
 ];
 
 // Held-out paraphrases: different words, same root cause. The benchmark
@@ -94,4 +99,30 @@ export const negativesV2 = [
   "Api response slow during peak traffic",
   "Redirect marketing landing page to new campaign",
   "Scheduled maintenance banner shows twice on homepage",
+];
+
+// v3: paraphrases for the five added topics + extra near-miss negatives.
+export const paraphrasesV3 = [
+  ["Deleted items still show up, search index is hours behind", "search-index-lag"],
+  ["Search lagging, stale results after product updates", "search-index-lag"],
+  ["Index consumer died, search returns outdated listings", "search-index-lag"],
+  ["Push alerts stopped after update, tokens invalidated", "push-token-refresh"],
+  ["Mobile notifications not arriving, device token rejected", "push-token-refresh"],
+  ["Push delivery collapsed since app release, token errors", "push-token-refresh"],
+  ["Gateway memory leak from websocket subscriptions never cleaned", "websocket-subscription-cleanup"],
+  ["Websocket connections leak memory until OOM kill", "websocket-subscription-cleanup"],
+  ["Disconnected websocket clients leave subscriptions, memory grows", "websocket-subscription-cleanup"],
+  ["Emails go to spam since IP change, SPF outdated", "email-spf-warmup"],
+  ["Transactional mail junk folder after new sending IP", "email-spf-warmup"],
+  ["Spam complaints up, DKIM and SPF missing new IP", "email-spf-warmup"],
+  ["429 rate limit blocks real users during flash sale burst", "rate-limit-token-bucket"],
+  ["Legitimate traffic throttled by limiter behind NAT", "rate-limit-token-bucket"],
+  ["Rate limiter rejects burst traffic, abuse is low", "rate-limit-token-bucket"],
+].map(([text, fixKey]) => ({ text, fixKey }));
+export const negativesV3 = [
+  "Search page design banner outdated for campaign",
+  "Push notification template font looks blurry",
+  "Websocket documentation example confusing for new team",
+  "Email marketing campaign design color contrast",
+  "Rate limit documentation page slow on mobile",
 ];
